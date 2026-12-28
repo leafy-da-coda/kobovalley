@@ -17,6 +17,7 @@ function rpc(name, body, done){
   x.send(JSON.stringify(body));
 }
 function cloudSave(){
+  if (!hasFarm) { say("Start a farm first."); return; }
   function put(code){
     $("code").value = code; $("code").onchange();
     rpc("save_farm", {p_code:code, p_data:S}, function(){ say("Saved. Write down your farm code."); });
@@ -24,10 +25,12 @@ function cloudSave(){
   if ($("code").value) put($("code").value); else rpc("new_code", {}, put);
 }
 function cloudLoad(){
+  if (peek(slot) && !erase) { erase = 1; say("This replaces farm " + slot + ". Tap Load again."); return; }
+  erase = 0;
   if (!$("code").value) { say("Enter your farm code first."); return; }
   rpc("load_farm", {p_code:$("code").value}, function(d){
     if (!valid(d)) { say("No farm found for that code."); return; }
-    S = d; draw(); say("Farm loaded.");
+    S = d; hasFarm = true; $("menu").innerHTML = ""; show("game"); say("Farm loaded.");
   });
 }
 try { $("code").value = window.localStorage.getItem("kobo-valley-code") || ""; } catch (e) {}

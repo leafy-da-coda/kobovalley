@@ -7,17 +7,61 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="title" class="screen" style="display:block">
+<h1 class="big">Kobo Valley</h1>
+<p><img src="sprites/home.png" alt=""><img src="sprites/you.png" alt=""><img src="sprites/pumpkin.png" alt=""></p>
+<p>A small farm of your own.</p>
+<button class="wide" onclick="show('main')">Start</button>
+</div>
+<div id="main" class="screen">
 <h1>Kobo Valley</h1>
+<button class="wide" id="cont" onclick="show('game')">Continue</button>
+<button class="tile" onclick="show('slots')"><img src="sprites/home.png" alt=""><br>Farms</button><button class="tile" onclick="show('cloud')"><img src="sprites/crate.png" alt=""><br>Cloud</button><button class="tile" onclick="show('help')"><img src="sprites/library.png" alt=""><br>Guide</button><button class="tile" onclick="show('credits')"><img src="sprites/wren.png" alt=""><br>Credits</button>
+</div>
+<div id="game" class="screen">
+<button onclick="show('pause')">Pause</button>
 <div id="stats"></div>
-<div id="msg"></div>
-<table id="field"></table>
 <div id="menu"></div>
-<p>Farm: house sleeps, crate ships. Arrows lead to and from town.<br>Town: S store, A smithy, C cafe, K clinic, L library.<br>You are the ring.</p>
-<div>Farm code: <input id="code" size="36"><br>
-<button onclick="cloudSave()">Save to cloud</button><button onclick="cloudLoad()">Load from cloud</button></div>
-<button onclick="toggleCredits()">Credits</button>
-<button id="reset" onclick="resetGame()">New farm</button>
-<div id="credits"></div>
+<table id="field"></table>
+</div>
+<div id="pause" class="screen">
+<h1>Paused</h1>
+<button class="wide" onclick="show('game')">Resume</button>
+<button class="wide" onclick="show('bag')">Bag</button>
+<button class="wide" onclick="show('help')">Guide</button>
+<button class="wide" onclick="show('main')">Quit to menu</button>
+</div>
+<div id="slots" class="screen">
+<h1>Your farms</h1>
+<div id="slotlist"></div>
+<button class="wide" onclick="show('main')">Back</button>
+</div>
+<div id="bag" class="screen">
+<h1>Bag</h1>
+<div id="baglist"></div>
+<button class="wide" onclick="show('pause')">Back</button>
+</div>
+<div id="help" class="screen">
+<h1>Guide</h1>
+<p>Tap a square to walk there and use it. On farmland, tap to till, plant, water and harvest. Sleep at your house to start a new day.</p>
+<p>Put goods in the crate to be paid overnight. Arrows lead to and from town.</p>
+<p>In town: striped awning is the store, black roof the smithy, steaming window the cafe, cross the clinic, purple roof the library. You wear the hat.</p>
+<button class="wide" onclick="back()">Back</button>
+</div>
+<div id="cloud" class="screen">
+<h1>Cloud save</h1>
+<p id="cloudslot"></p>
+<p>Farm code:<br><input id="code" size="36"></p>
+<button onclick="cloudSave()">Save to cloud</button>
+<button id="cload" onclick="cloudLoad()">Load from cloud</button><br>
+<button class="wide" onclick="show('main')">Back</button>
+</div>
+<div id="credits" class="screen">
+<h1>Credits</h1>
+<div id="creditlist"></div>
+<button class="wide" onclick="show('main')">Back</button>
+</div>
+<div id="msg"></div>
 
 <script src="credits.js"></script>
 <script src="game.js"></script>

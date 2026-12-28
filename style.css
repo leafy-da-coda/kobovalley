@@ -1,11 +1,20 @@
 body{margin:0;padding:2%;background:#fff;color:#000;font-family:Georgia,serif;font-size:18px;text-align:center}
 h1{margin:4px 0;font-size:30px}
 table{width:100%;max-width:560px;margin:8px auto;border-collapse:collapse;table-layout:fixed}
-#field td{border:1px solid #000;height:42px;font-size:28px;cursor:pointer;padding:0}
-#field td.wet{background:#bbb}
+#field td{border:1px solid #000;height:46px;font-size:28px;cursor:pointer;padding:0}
+#field td.wet{background:#a9cbe8}
 button{font-family:inherit;font-size:18px;background:#fff;color:#000;border:2px solid #000;padding:12px 8px;margin:4px}
 button.on{background:#000;color:#fff}
 #msg{min-height:48px;font-weight:bold}
-#credits{display:none;border-top:2px solid #000;margin-top:12px}
 #field td.plot{border:2px dashed #000}
-#field svg{display:block;margin:auto}
+#field img{display:block;margin:auto;width:100%;max-width:44px}
+#field td{background:#e4f2d5}
+#field td.plot{background:#f1dfc0}
+#field td.plot.wet,#field td.wet{background:#a9cbe8}
+.screen{display:none}
+.big{font-size:44px;margin-top:40px}
+.wide{display:block;width:80%;max-width:360px;margin:10px auto}
+.tile{display:inline-block;vertical-align:top;width:40%;max-width:180px;margin:6px;border-radius:12px}
+.tile img{width:56px;height:56px}
+.card{border:2px solid #000;border-radius:8px;padding:8px;margin:8px auto;max-width:420px}
+#menu button{display:block;width:80%;max-width:360px;margin:4px auto}

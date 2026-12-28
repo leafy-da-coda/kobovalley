@@ -12,28 +12,11 @@ var CROPS = [
 var PRICE = {"Turnip":22,"Runner bean":52,"Pumpkin":125,"Herb":8,"Fish":18,"Ore":14,"Wood":3};
 var KEY = "kobo-valley-v2", S, sure = false;
 
-// original icons, drawn on a 20x20 grid
-var ART = {
-  T:'<path d="M10 1L3 13h14zM8 13h4v6H8z"/>',
-  H:'<path d="M1 10L10 2l9 8h-3v9H4v-9z"/>',
-  S:'<path d="M2 4h16l-2 5H4zM4 10h2v9H4zm10 0h2v9h-2zM4 13h12v2H4z"/>',
-  B:'<path d="M2 7h16v11H2zM4 3h12v3H4z"/>',
-  M:'<path d="M1 18L7 5l4 7 3-4 5 10z"/>',
-  W:'<path d="M1 7q3-4 6 0t6 0 6 0v2q-3 4-6 0t-6 0-6 0zM1 14q3-4 6 0t6 0 6 0v2q-3 4-6 0t-6 0-6 0z"/>',
-  N:'<circle cx="10" cy="6" r="4"/><path d="M4 19l3-9h6l3 9z"/>',
-  herb:'<path d="M9 19V9Q3 9 3 3q7 0 7 6 0-6 7-6 0 6-6 6v10z"/>',
-  soil:'<path d="M2 5h16v2H2zm0 5h16v2H2zm0 5h16v2H2z"/>',
-  seed:'<circle cx="10" cy="13" r="3"/>',
-  ripe:'<circle cx="10" cy="12" r="7"/><path d="M9 1h2v5H9z"/>',
-  '>':'<path d="M2 8h9V3l8 7-8 7v-5H2z"/>',
-  '<':'<path d="M18 8H9V3l-8 7 8 7v-5h9z"/>',
-  '=':'<circle cx="5" cy="10" r="1"/><circle cx="15" cy="10" r="1"/>',
-  you:'<circle cx="10" cy="10" r="8" fill="none" stroke="#000" stroke-width="3"/><circle cx="10" cy="10" r="3"/>'
-};
-function sign(t){ return '<path d="M1 8L10 1l9 7v11H1z" fill="none" stroke="#000" stroke-width="2"/><text x="10" y="17" text-anchor="middle" font-size="10">' + t + '</text>'; }
-ART.L = sign("L"); ART.K = sign("K"); ART.C = sign("C"); ART.A = sign("A"); ART.G = sign("G"); ART.S = sign("S");
-ART.O = ART.V = ART.N;
-function icon(k){ return '<svg viewBox="0 0 20 20" width="30" height="30">' + ART[k] + '</svg>'; }
+// sprite files in sprites/ ; swap any PNG to change the art
+var ART = {T:"tree", H:"home", S:"store", B:"crate", M:"mine", W:"water", N:"wren", O:"oren", V:"vesna",
+  L:"library", K:"clinic", C:"cafe", A:"smithy", G:"neighbor", ">":"right", "<":"left", "=":"path",
+  herb:"herb", soil:"soil", seed:"seed", sprout:"sprout", crop0:"turnip", crop1:"bean", crop2:"pumpkin", you:"you"};
+function icon(k){ return '<img src="sprites/' + ART[k] + '.png" alt="' + ART[k] + '">'; }
 function $(id){ return document.getElementById(id); }
 function say(t){ $("msg").innerHTML = t; }
 function btn(label, call){ return '<button onclick="' + call + '">' + label + '</button>'; }
@@ -146,23 +129,64 @@ function sleep(late){
   S.bin = 0; S.time = 360; S.energy = late ? 30 : 60; S.got = {}; S.area = "farm"; S.x = 2; S.y = 1;
   $("menu").innerHTML = ""; draw();
 }
-function toggleCredits(){ var el = $("credits"); el.style.display = el.style.display === "block" ? "none" : "block"; }
-function resetGame(){
-  if (!sure) { sure = true; $("reset").innerHTML = "Tap again to erase farm"; return; }
-  S = fresh(); $("menu").innerHTML = ""; say("A new farm."); draw();
+var SCREENS = ["title","main","game","pause","slots","bag","help","cloud","credits"];
+var hasFarm = false, slot = 1, at = "title", from = "main", erase = 0;
+function keyFor(n){ return n === 1 ? "kobo-valley-v2" : "kobo-valley-v2-" + n; }
+function peek(n){
+  try { var d = JSON.parse(window.localStorage.getItem(keyFor(n))); return valid(d) ? d : null; } catch (e) { return null; }
+}
+function show(id){
+  var i;
+  if (id === "help") from = at;
+  at = id;
+  for (i = 0; i < SCREENS.length; i++) $(SCREENS[i]).style.display = SCREENS[i] === id ? "block" : "none";
+  $("cont").style.display = hasFarm ? "block" : "none";
+  erase = 0; say("");
+  if (id === "game") draw();
+  if (id === "slots") drawSlots();
+  if (id === "bag") drawBag();
+  if (id === "cloud") $("cloudslot").innerHTML = "Using farm " + slot + ". Change it under Farms.";
+  window.scrollTo(0, 0);
+}
+function back(){ show(from === "pause" ? "pause" : "main"); }
+function pickSlot(n){
+  var d = peek(n);
+  slot = n; KEY = keyFor(n);
+  try { window.localStorage.setItem("kobo-valley-slot", n); } catch (e) {}
+  S = d || fresh(); hasFarm = true; $("menu").innerHTML = ""; show("game");
+  if (!d) say("A new farm. Tap a square to begin.");
+}
+function eraseSlot(n){
+  if (erase !== n) { erase = n; say("Tap Erase again to delete farm " + n + "."); return; }
+  try { window.localStorage.removeItem(keyFor(n)); } catch (e) {}
+  if (n === slot) { hasFarm = false; S = fresh(); }
+  show("slots"); say("Farm " + n + " erased.");
+}
+function drawSlots(){
+  var html = "", n, d;
+  for (n = 1; n <= 3; n++) {
+    d = peek(n);
+    html += '<div class="card">Farm ' + n + ": " + (d ? "day " + d.day + ", " + d.coins + "c<br>" : "empty<br>") +
+      btn(d ? "Play" : "Start", "pickSlot(" + n + ")") + (d ? btn("Erase", "eraseSlot(" + n + ")") : "") + "</div>";
+  }
+  $("slotlist").innerHTML = html;
+}
+function drawBag(){
+  var html = "", item;
+  for (item in S.bag) if (S.bag[item]) html += '<div class="card">' + item + " x" + S.bag[item] + " (" + PRICE[item] + "c each)</div>";
+  $("baglist").innerHTML = html || "<p>Your bag is empty.</p>";
 }
 function draw(){
   var html = "", x, y, m, p, a, item, bag = [], h;
-  sure = false; $("reset").innerHTML = "New farm";
   for (y = 0; y < MAPS[S.area].length; y++) {
     html += "<tr>";
     for (x = 0; x < 8; x++) {
       m = MAPS[S.area][y].charAt(x); p = S.area === "farm" ? S.plots[x + "," + y] : null; a = "";
       if (ART[m]) a = icon(m);
       if (m === "," && !S.got[S.area + x + "," + y]) a = icon("herb");
-      if (p) a = icon(p.c < 0 ? "soil" : p.age >= CROPS[p.c].days ? "ripe" : p.age ? "herb" : "seed");
+      if (p) a = icon(p.c < 0 ? "soil" : p.age >= CROPS[p.c].days ? "crop" + p.c : p.age ? "sprout" : "seed");
       if (x === S.x && y === S.y) a = icon("you");
-      html += '<td class="' + (p && p.wet ? "wet" : m === "f" ? "plot" : "") + '" onclick="go(' + x + "," + y + ')">' + a + "</td>";
+      html += '<td class="' + ((m === "f" ? "plot " : "") + (p && p.wet ? "wet" : "")) + '" onclick="go(' + x + "," + y + ')">' + a + "</td>";
     }
     html += "</tr>";
   }
@@ -173,7 +197,8 @@ function draw(){
     " | " + S.coins + "c | Energy " + S.energy + "<br>Bag: " + (bag.join(", ") || "empty") + (S.barn ? " | Barn repaired" : "") +
     (save() ? "" : "<br>Saving is unavailable in this browser.");
 }
-$("credits").innerHTML = "<p>" + (window.CREDITS || ["credits.js did not load."]).join("</p><p>") + "</p>";
+$("creditlist").innerHTML = "<p>" + (window.CREDITS || ["credits.js did not load."]).join("</p><p>") + "</p>";
+try { slot = Number(window.localStorage.getItem("kobo-valley-slot")) || 1; } catch (e) {}
+KEY = keyFor(slot);
+hasFarm = !!peek(slot);
 S = load();
-say("Tap a square to walk there and use it.");
-draw();
