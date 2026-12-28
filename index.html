@@ -12,12 +12,16 @@
 <div id="msg"></div>
 <table id="field"></table>
 <div id="menu"></div>
-<p>House: sleep. Stall: shop. Crate: ship goods. Figure: Wren.<br>Trees, rocks and water give wood, ore and fish.<br>Dashed squares are farmland; gray is watered. You are the ring.</p>
+<p>Farm: house sleeps, crate ships. Arrows lead to and from town.<br>Town: S store, A smithy, C cafe, K clinic, L library.<br>You are the ring.</p>
+<div>Farm code: <input id="code" size="36"><br>
+<button onclick="cloudSave()">Save to cloud</button><button onclick="cloudLoad()">Load from cloud</button></div>
 <button onclick="toggleCredits()">Credits</button>
 <button id="reset" onclick="resetGame()">New farm</button>
 <div id="credits"></div>
 
 <script src="credits.js"></script>
 <script src="game.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
 </body>
 </html>
