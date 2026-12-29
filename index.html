@@ -16,6 +16,7 @@
 <div id="main" class="screen">
 <h1>Kobo Valley</h1>
 <button class="wide" id="cont" onclick="show('game')">Continue</button>
+<button class="wide" id="lookbtn" onclick="show('look')">Your farmer</button>
 <button class="tile" onclick="show('slots')"><img src="sprites/home.png" alt=""><br>Farms</button><button class="tile" onclick="show('cloud')"><img src="sprites/crate.png" alt=""><br>Cloud</button><button class="tile" onclick="show('help')"><img src="sprites/library.png" alt=""><br>Guide</button><button class="tile" onclick="show('credits')"><img src="sprites/wren.png" alt=""><br>Credits</button>
 </div>
 <div id="game" class="screen">
@@ -30,6 +31,13 @@
 <button class="wide" onclick="show('bag')">Bag</button>
 <button class="wide" onclick="show('help')">Guide</button>
 <button class="wide" onclick="show('main')">Quit to menu</button>
+</div>
+<div id="look" class="screen">
+<h1>Your farmer</h1>
+<div id="preview"></div>
+<p>Name: <input id="name" maxlength="12" size="14" onchange="setName()"></p>
+<div id="looks"></div>
+<button class="wide" onclick="setName();show('game')">Done</button>
 </div>
 <div id="slots" class="screen">
 <h1>Your farms</h1>

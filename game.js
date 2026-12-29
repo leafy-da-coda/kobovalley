@@ -16,7 +16,28 @@ var KEY = "kobo-valley-v2", S, sure = false;
 var ART = {T:"tree", H:"home", S:"store", B:"crate", M:"mine", W:"water", N:"wren", O:"oren", V:"vesna",
   L:"library", K:"clinic", C:"cafe", A:"smithy", G:"neighbor", ">":"right", "<":"left", "=":"path",
   herb:"herb", soil:"soil", seed:"seed", sprout:"sprout", crop0:"turnip", crop1:"bean", crop2:"pumpkin", you:"you"};
-function icon(k){ return '<img src="sprites/' + ART[k] + '.png" alt="' + ART[k] + '">'; }
+var LOOKS = [["Skin",["Light","Warm","Tan","Deep"]],["Hair color",["Brown","Black","Blond","Red"]],["Shirt",["Blue","Red","Green","Purple"]],["Style",["Straw hat","Short hair","Long hair"]]];
+var DEFAULT_LOOK = [1,0,0,0];
+function youImg(){
+  var l = (S && S.look) || DEFAULT_LOOK, p = [], i;
+  for (i = 0; i < 4; i++) p.push((Number(l[i]) || 0) % LOOKS[i][1].length);
+  return '<img src="sprites/you/' + p.join("-") + '.png" alt="you">';
+}
+function clean(t){ return String(t || "").replace(/[<>&"]/g, "").slice(0, 12); }
+function change(i){
+  if (!S.look) S.look = DEFAULT_LOOK.slice();
+  S.look[i] = (S.look[i] + 1) % LOOKS[i][1].length;
+  drawLook(); save();
+}
+function setName(){ S.name = clean($("name").value); save(); }
+function drawLook(){
+  var html = "", i, l = S.look || DEFAULT_LOOK;
+  for (i = 0; i < 4; i++) html += '<button class="wide" onclick="change(' + i + ')">' + LOOKS[i][0] + ": " + LOOKS[i][1][l[i]] + "</button>";
+  $("preview").innerHTML = youImg();
+  $("looks").innerHTML = html;
+  $("name").value = clean(S.name);
+}
+function icon(k){ if (k === "you") return youImg(); return '<img src="sprites/' + ART[k] + '.png" alt="' + ART[k] + '">'; }
 function $(id){ return document.getElementById(id); }
 function say(t){ $("msg").innerHTML = t; }
 function btn(label, call){ return '<button onclick="' + call + '">' + label + '</button>'; }
@@ -129,7 +150,7 @@ function sleep(late){
   S.bin = 0; S.time = 360; S.energy = late ? 30 : 60; S.got = {}; S.area = "farm"; S.x = 2; S.y = 1;
   $("menu").innerHTML = ""; draw();
 }
-var SCREENS = ["title","main","game","pause","slots","bag","help","cloud","credits"];
+var SCREENS = ["title","main","game","pause","slots","bag","help","cloud","credits","look"];
 var hasFarm = false, slot = 1, at = "title", from = "main", erase = 0;
 function keyFor(n){ return n === 1 ? "kobo-valley-v2" : "kobo-valley-v2-" + n; }
 function peek(n){
@@ -141,10 +162,12 @@ function show(id){
   at = id;
   for (i = 0; i < SCREENS.length; i++) $(SCREENS[i]).style.display = SCREENS[i] === id ? "block" : "none";
   $("cont").style.display = hasFarm ? "block" : "none";
+  $("lookbtn").style.display = hasFarm ? "block" : "none";
   erase = 0; say("");
   if (id === "game") draw();
   if (id === "slots") drawSlots();
   if (id === "bag") drawBag();
+  if (id === "look") drawLook();
   if (id === "cloud") $("cloudslot").innerHTML = "Using farm " + slot + ". Change it under Farms.";
   window.scrollTo(0, 0);
 }
@@ -154,7 +177,7 @@ function pickSlot(n){
   slot = n; KEY = keyFor(n);
   try { window.localStorage.setItem("kobo-valley-slot", n); } catch (e) {}
   S = d || fresh(); hasFarm = true; $("menu").innerHTML = ""; show("game");
-  if (!d) say("A new farm. Tap a square to begin.");
+  if (!d) { save(); show("look"); say("Choose your look. Tap a button to change it."); }
 }
 function eraseSlot(n){
   if (erase !== n) { erase = n; say("Tap Erase again to delete farm " + n + "."); return; }
@@ -193,7 +216,7 @@ function draw(){
   $("field").innerHTML = html;
   for (item in S.bag) if (S.bag[item]) bag.push(item + " " + S.bag[item]);
   h = Math.floor(S.time / 60);
-  $("stats").innerHTML = SEASONS[season()] + " " + ((S.day - 1) % 14 + 1) + ", " + h + ":" + (S.time % 60 < 10 ? "0" : "") + S.time % 60 +
+  $("stats").innerHTML = (S.name ? clean(S.name) + " | " : "") + SEASONS[season()] + " " + ((S.day - 1) % 14 + 1) + ", " + h + ":" + (S.time % 60 < 10 ? "0" : "") + S.time % 60 +
     " | " + S.coins + "c | Energy " + S.energy + "<br>Bag: " + (bag.join(", ") || "empty") + (S.barn ? " | Barn repaired" : "") +
     (save() ? "" : "<br>Saving is unavailable in this browser.");
 }
