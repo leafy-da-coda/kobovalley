@@ -178,14 +178,14 @@ input {
 #msg:empty { visibility: hidden; }
 .map-frame {
   width: 100%;
-  max-width: 416px;
+  max-width: 280px;
   margin: 12px auto 8px;
   padding: 8px;
   border: 3px solid #625b49;
   background: #d5c5a4;
 }
 #field {
-  width: 384px;
+  width: 256px;
   max-width: 100%;
   margin: 0 auto;
   border-collapse: collapse;
@@ -193,8 +193,8 @@ input {
   background: #d5c5a4;
 }
 #field td {
-  width: 12.5%;
-  height: 48px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 1px solid rgba(39, 38, 31, .28);
   cursor: pointer;
@@ -204,8 +204,8 @@ input {
 }
 #field img {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: 32px;
+  height: 32px;
   max-width: 100%;
   margin: 0 auto;
   image-rendering: -webkit-optimize-contrast;
@@ -238,7 +238,7 @@ input {
   body { padding: 7px; font-size: 17px; }
   .screen { margin-top: 8px; padding: 14px 9px 18px; }
   .big { font-size: 36px; }
-  #field td { height: 42px; }
-  #field img { width: 42px; height: 42px; }
+  #field td { height: 32px; }
+  #field img { width: 32px; height: 32px; }
   .map-frame { padding: 5px; }
 }

@@ -17,3 +17,13 @@ Compatibility
 - No external images, fonts, JavaScript libraries or web requests added.
 - Original game logic, save keys, cloud-save code and sprite lookup paths kept.
 - Static PNG assets and plain HTML/CSS/JavaScript only.
+
+Grid movement update
+- Map cells are now 32x32 CSS pixels (down from 48x48), with 32x32 sprites.
+- Tapping a destination routes the farmer through adjacent four-way grid cells;
+  the farmer visibly advances one square at a time instead of teleporting.
+- Trees, buildings, people and water are approached from a neighbouring tile;
+  farm plots, paths and grass remain walkable.
+- Uses a small plain-JavaScript breadth-first route finder and window.setTimeout;
+  no canvas, CSS transforms, web fonts or external libraries are required.
+- Existing save keys and cloud-save data format are unchanged.

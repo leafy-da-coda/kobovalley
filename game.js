@@ -76,9 +76,76 @@ function farm(k){
     if (S.can) for (i = 1; i <= 4; i++) { q = S.plots[i + "," + k.split(",")[1]]; if (q) q.wet = true; }
   }
 }
+// Movement is grid-based: each tap is reached one neighbouring square at a time.
+// Keeping the route and renderer simple avoids animation/CSS features that older Kobo
+// browsers may not support well.
+var WALK_DELAY = 135, walking = false, walkPath = [], walkTarget = null;
+function tileAt(x, y){
+  if (y < 0 || y >= MAPS[S.area].length || x < 0 || x >= 8) return "";
+  return MAPS[S.area][y].charAt(x);
+}
+function canStandOn(m){ return m === "." || m === "f" || m === "," || m === ">" || m === "<" || m === "="; }
+function pathToAny(goals){
+  var goalSet = {}, qx = [S.x], qy = [S.y], seen = {}, parent = {}, head = 0;
+  var start = S.x + "," + S.y, found = null, dirs = [[0,-1],[1,0],[0,1],[-1,0]];
+  var i, x, y, nx, ny, key, prev, path = [], parts;
+  for (i = 0; i < goals.length; i++) goalSet[goals[i][0] + "," + goals[i][1]] = true;
+  seen[start] = true;
+  if (goalSet[start]) return [];
+  while (head < qx.length && found === null) {
+    x = qx[head]; y = qy[head]; head++;
+    for (i = 0; i < dirs.length; i++) {
+      nx = x + dirs[i][0]; ny = y + dirs[i][1];
+      if (!canStandOn(tileAt(nx, ny))) continue;
+      key = nx + "," + ny;
+      if (seen[key]) continue;
+      seen[key] = true; parent[key] = x + "," + y;
+      if (goalSet[key]) { found = key; break; }
+      qx.push(nx); qy.push(ny);
+    }
+  }
+  if (found === null) return null;
+  key = found;
+  while (key !== start) {
+    parts = key.split(","); path.unshift({x:Number(parts[0]), y:Number(parts[1])});
+    key = parent[key];
+  }
+  return path;
+}
+function routeForTap(x, y){
+  var m = tileAt(x, y), goals = [], dirs = [[0,-1],[1,0],[0,1],[-1,0]], i, nx, ny;
+  if (canStandOn(m)) return pathToAny([[x,y]]);
+  if (!ART[m]) return null;
+  for (i = 0; i < dirs.length; i++) {
+    nx = x + dirs[i][0]; ny = y + dirs[i][1];
+    if (canStandOn(tileAt(nx, ny))) goals.push([nx,ny]);
+  }
+  return goals.length ? pathToAny(goals) : null;
+}
+function walkNext(){
+  var step;
+  if (!walkPath.length) {
+    walking = false;
+    if (walkTarget) interactAt(walkTarget.x, walkTarget.y);
+    walkTarget = null;
+    return;
+  }
+  step = walkPath.shift(); S.x = step.x; S.y = step.y; draw();
+  window.setTimeout(walkNext, WALK_DELAY);
+}
 function go(x, y){
-  var m = MAPS[S.area][y].charAt(x), k = x + "," + y, g = S.area + k;
-  S.x = x; S.y = y; S.time += 10; $("menu").innerHTML = ""; say("&nbsp;");
+  var route;
+  if (walking) return;
+  if (y < 0 || y >= MAPS[S.area].length || x < 0 || x >= 8) return;
+  route = routeForTap(x, y);
+  if (route === null) { say(tileAt(x, y) === "W" ? "The water is too deep to cross." : "You cannot reach that spot."); return; }
+  walkTarget = {x:x, y:y}; walkPath = route;
+  if (!walkPath.length) { walking = false; interactAt(x, y); return; }
+  walking = true; walkNext();
+}
+function interactAt(x, y){
+  var m = tileAt(x, y), k = x + "," + y, g = S.area + k;
+  S.time += 10; $("menu").innerHTML = ""; say("&nbsp;");
   if (m === "f") farm(k);
   else if (m === "H") $("menu").innerHTML = btn("Sleep until morning", "sleep()");
   else if (m === "S") $("menu").innerHTML = btn("Repair barn (500c, 20 wood)", "buy('barn')");
