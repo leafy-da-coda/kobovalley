@@ -1,0 +1,18 @@
+Kobo Valley — art refresh
+
+Visual updates:
+- Added sprites/valley.png as the title-screen landscape.
+- Reworked the six terrain tiles with clear texture and stronger lightness
+  differences so grass, dirt, path, tilled soil, wet soil and water remain
+  easier to tell apart on monochrome e-ink displays.
+- Restyled the screens, map frame, status panels and touch controls in a
+  quiet pixel-farm theme.
+- Kept the existing character/building sprites, player customisation files,
+  game rules, local save keys and optional cloud-save code unchanged.
+
+Compatibility choices:
+- No external fonts, images, libraries or network requests were added.
+- The game still uses plain HTML, CSS and the original JavaScript.
+- The map remains a fixed 8-column table with 48-pixel touch cells (scaled
+  down on narrow screens).
+- No animations, gradients, canvas, WebGL or CSS grid are required.

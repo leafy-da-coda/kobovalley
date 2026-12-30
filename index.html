@@ -8,10 +8,11 @@
 </head>
 <body>
 <div id="title" class="screen" style="display:block">
+<p class="eyebrow">A QUIET LITTLE FARMING GAME</p>
 <h1 class="big">Kobo Valley</h1>
-<p><img src="sprites/home.png" alt=""><img src="sprites/you.png" alt=""><img src="sprites/pumpkin.png" alt=""></p>
-<p>A small farm of your own.</p>
-<button class="wide" onclick="show('main')">Start</button>
+<img class="valley-art" src="sprites/valley.png" alt="A pixel-art farm tucked into a green valley">
+<p class="tagline">Grow a little. Wander a little. Make yourself at home.</p>
+<button class="wide primary" onclick="show('main')">Start</button>
 </div>
 <div id="main" class="screen">
 <h1>Kobo Valley</h1>
@@ -23,7 +24,10 @@
 <button onclick="show('pause')">Pause</button>
 <div id="stats"></div>
 <div id="menu"></div>
+<div class="map-frame">
 <table id="field"></table>
+</div>
+<p class="map-hint">Tap a square to walk there and interact.</p>
 </div>
 <div id="pause" class="screen">
 <h1>Paused</h1>
@@ -69,7 +73,7 @@
 <div id="creditlist"></div>
 <button class="wide" onclick="show('main')">Back</button>
 </div>
-<div id="msg"></div>
+<div id="msg" role="status" aria-live="polite"></div>
 
 <script src="credits.js"></script>
 <script src="game.js"></script>
