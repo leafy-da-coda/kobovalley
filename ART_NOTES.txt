@@ -1,18 +1,19 @@
-Kobo Valley — art refresh
+Kobo Valley — art refresh v2
 
-Visual updates:
-- Added sprites/valley.png as the title-screen landscape.
-- Reworked the six terrain tiles with clear texture and stronger lightness
-  differences so grass, dirt, path, tilled soil, wet soil and water remain
-  easier to tell apart on monochrome e-ink displays.
-- Restyled the screens, map frame, status panels and touch controls in a
-  quiet pixel-farm theme.
-- Kept the existing character/building sprites, player customisation files,
-  game rules, local save keys and optional cloud-save code unchanged.
+Sprite artwork
+- Refreshed every PNG in sprites/, including all 192 player-customisation
+  variants, the default farmer, all NPCs, buildings, crops, inventory items,
+  map markers and the title landscape.
+- Kept original sprite filenames, canvas dimensions, alpha transparency and
+  pixel edges so the existing game code continues to resolve each asset.
+- Adjusted contrast and unified the darkest outline ink for clearer reading
+  on monochrome e-ink displays. No blur, animation or runtime filter is used.
 
-Compatibility choices:
-- No external fonts, images, libraries or network requests were added.
-- The game still uses plain HTML, CSS and the original JavaScript.
-- The map remains a fixed 8-column table with 48-pixel touch cells (scaled
-  down on narrow screens).
-- No animations, gradients, canvas, WebGL or CSS grid are required.
+Terrain artwork
+- Applied a matching contrast/light treatment to all six existing tile PNGs.
+- Kept the 96x96 tile dimensions and existing tile names.
+
+Compatibility
+- No external images, fonts, JavaScript libraries or web requests added.
+- Original game logic, save keys, cloud-save code and sprite lookup paths kept.
+- Static PNG assets and plain HTML/CSS/JavaScript only.
