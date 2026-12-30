@@ -209,7 +209,9 @@ function draw(){
       if (m === "," && !S.got[S.area + x + "," + y]) a = icon("herb");
       if (p) a = icon(p.c < 0 ? "soil" : p.age >= CROPS[p.c].days ? "crop" + p.c : p.age ? "sprout" : "seed");
       if (x === S.x && y === S.y) a = icon("you");
-      html += '<td class="' + ((m === "f" ? "plot " : "") + (p && p.wet ? "wet" : "")) + '" onclick="go(' + x + "," + y + ')">' + a + "</td>";
+      if ((p && p.c < 0 && !(x === S.x && y === S.y)) || m === "W" || m === "=") a = "";
+      var ground = p ? (p.wet ? "wet" : "tilled") : m === "W" ? "water" : "=<>".indexOf(m) >= 0 ? "path" : m === "f" ? "dirt" : "grass";
+      html += '<td class="' + ground + '" onclick="go(' + x + "," + y + ')">' + a + "</td>";
     }
     html += "</tr>";
   }
